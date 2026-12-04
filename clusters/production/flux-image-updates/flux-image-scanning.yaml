@@ -252,3 +252,12 @@ metadata:
 spec:
   image: rhasspy/wyoming-whisper
   interval: 30m0s
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: maintainerr
+  namespace: flux-system
+spec:
+  image: ghcr.io/maintainerr/maintainerr
+  interval: 30m0s

@@ -363,3 +363,15 @@ spec:
   policy:
     semver:
       range: '>= 1.0.0'
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: maintainerr
+  namespace: flux-system
+spec:
+  imageRepositoryRef:
+    name: maintainerr
+  policy:
+    semver:
+      range: '>= 1.0.0'
