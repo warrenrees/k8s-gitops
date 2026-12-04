@@ -14,6 +14,7 @@ spec:
         app: maintainerr
     spec:
       securityContext:
+        fsGroup: 1000
         seccompProfile:
           type: RuntimeDefault
       containers:
@@ -38,22 +39,18 @@ spec:
             port: 6246
           periodSeconds: 10
         env:
-        - name: PGID
-          value: "65536"
-        - name: PUID
-          value: "1028"
         - name: TZ
-          value: America\Toronto
+          value: America/Toronto
         resources:
           requests:
             cpu: "50m"
             memory: "128Mi"
           limits:
             cpu: "250m"
-            memory: "512Mi"
+            memory: "2Gi"
         volumeMounts:
         - name: maintainerr
-          mountPath: /data
+          mountPath: /opt/data
       volumes:
       - name: maintainerr
         persistentVolumeClaim:
