@@ -26,6 +26,11 @@ spec:
       disabled:
         etcdHighNumberOfFailedGRPCRequests: true
 
+    # Cilium replaces kube-proxy (kube-proxy-replacement=true), so there is nothing to scrape.
+    # This drops the kube-proxy Service, ServiceMonitor and the KubeProxyDown rule.
+    kubeProxy:
+      enabled: false
+
     alertmanager:
       config:
         global:
