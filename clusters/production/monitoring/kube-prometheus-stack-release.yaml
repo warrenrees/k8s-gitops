@@ -75,13 +75,5 @@ spec:
             cpu: "1000m"
             memory: "2Gi"
 
-    kubeEtcd:
-      service:
-        port: 2379
-        targetPort: 2379
-      serviceMonitor:
-        scheme: https
-        insecureSkipVerify: true
-        caFile: /etc/prometheus/secrets/etcd-client-cert/ca.crt
-        certFile: /etc/prometheus/secrets/etcd-client-cert/apiserver-etcd-client.crt
-        keyFile: /etc/prometheus/secrets/etcd-client-cert/apiserver-etcd-client.key
+    # kubeEtcd uses the chart defaults: plain HTTP on port 2381. That needs every control-plane etcd
+    # to run with --listen-metrics-urls=http://0.0.0.0:2381 (static pod manifest and kubeadm-config).
