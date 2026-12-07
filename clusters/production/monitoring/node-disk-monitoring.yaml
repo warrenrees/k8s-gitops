@@ -1,0 +1,47 @@
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: prometheus-node-disk-rules
+  namespace: monitoring
+  labels:
+    release: monitoring-kube-prometheus-stack
+spec:
+  groups:
+  - name: node-disk-writes.rules
+    rules:
+    # The nodes use consumer SATA SSDs with low endurance. From Oct to Dec 2026 the falcosidekick
+    # UI's Redis made every node's SSD write ~58 MB/s (~5 TB/day) for 40 days unnoticed, which took
+    # all three past their rated TBW. These rules watch physical disks only: Longhorn's iSCSI
+    # devices (VIRTUAL-DISK) are already counted on the disk that holds the replicas, dm-0 (empty
+    # model) duplicates the disk under it, and IDSDM is the Dell SD-card module.
+    - alert: NodeDiskSustainedHighWrites
+      annotations:
+        summary: A node SSD has been writing heavily for hours.
+        description: >-
+          {{ $labels.device }} ({{ $labels.model }}) on {{ $labels.instance }} has averaged
+          {{ $value | humanize }}B/s of writes over the last 6 hours (15 MB/s is about 1.3 TB/day).
+          Find the writer with topk(10, sum by (namespace, pod) (rate(container_fs_writes_bytes_total[1h]))).
+      expr: |
+        rate(node_disk_written_bytes_total{job="node-exporter"}[6h])
+          * on (instance, device) group_left (model)
+            node_disk_info{job="node-exporter", model!="", model!~"VIRTUAL-DISK|IDSDM"}
+          > 15e6
+      for: 1h
+      labels:
+        severity: warning
+    - alert: NodeDiskDailyWriteBudgetExceeded
+      annotations:
+        summary: A node SSD wrote more than 400 GB in the last 24 hours.
+        description: >-
+          {{ $labels.device }} ({{ $labels.model }}) on {{ $labels.instance }} wrote
+          {{ $value | humanize }}B in the last 24 hours. Normal is about 150 GB/day. At 400 GB/day,
+          a 120 TBW drive lasts about 10 months.
+      expr: |
+        increase(node_disk_written_bytes_total{job="node-exporter"}[24h])
+          * on (instance, device) group_left (model)
+            node_disk_info{job="node-exporter", model!="", model!~"VIRTUAL-DISK|IDSDM"}
+          > 400e9
+      for: 1h
+      labels:
+        severity: warning
