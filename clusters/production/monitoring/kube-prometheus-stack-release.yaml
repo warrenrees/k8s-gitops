@@ -12,10 +12,15 @@ spec:
       sourceRef:
         kind: HelmRepository
         name: prometheus-community
+  # Keep the monitoring.coreos.com CRDs in step with the chart. Flux's default only creates CRDs on
+  # install and never updates them, which left the 2022 CRDs (no status subresource) behind a v0.95
+  # operator and set off PrometheusOperatorStatusUpdateErrors. CreateReplace never deletes CRDs.
   install:
+    crds: CreateReplace
     remediation:
       retries: 3
   upgrade:
+    crds: CreateReplace
     remediation:
       retries: 3
   interval: 1m0s
