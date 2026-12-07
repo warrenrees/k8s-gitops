@@ -55,7 +55,6 @@ spec:
 
     prometheus:
       prometheusSpec:
-        secrets: ["etcd-client-cert"]
         # Retention sized for the 10Gi volume below (~0.85 GB/day measured ingest).
         retention: 7d
         retentionSize: "8GiB"
