@@ -21,7 +21,7 @@ spec:
       - name: maintainerr
         securityContext:
           allowPrivilegeEscalation: false
-        image: ghcr.io/maintainerr/maintainerr:3.33.0 # {"$imagepolicy": "flux-system:maintainerr"}
+        image: ghcr.io/maintainerr/maintainerr:3.34.0 # {"$imagepolicy": "flux-system:maintainerr"}
         imagePullPolicy: IfNotPresent
         ports:
         - containerPort: 6246
