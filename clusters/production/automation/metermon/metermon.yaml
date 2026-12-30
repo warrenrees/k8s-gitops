@@ -37,6 +37,9 @@ spec:
           value: "false"
         - name: METERMON_SEND_BY_ID
           value: "true"
+        envFrom:
+        - secretRef:
+            name: metermon
         resources:
           requests:
             cpu: "50m"
